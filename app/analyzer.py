@@ -155,6 +155,11 @@ sys.settrace(tracer)
 error = None
 try:
     exec(compiled, g)
+except SystemExit as e:
+    # sys.exit() / raise SystemExit is a normal way for a script to finish;
+    # only a non-zero status counts as a failed run.
+    if e.code not in (None, 0):
+        error = "SystemExit: {{}}".format(e.code)
 except Exception as e:
     error = "{{}}: {{}}".format(type(e).__name__, e)
 finally:
